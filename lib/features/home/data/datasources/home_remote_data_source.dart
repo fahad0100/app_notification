@@ -37,8 +37,8 @@ class HomeRemoteDataSource implements BaseHomeRemoteDataSource {
       await _supabase.functions.invoke(
         'send_notification',
         body: {
-          "contents": {"ar": content, "en": "Dana"},
-          "subtitle": {"ar": title, "en": "Dana"},
+          "contents": {"ar": content, "en": content},
+          "subtitle": {"ar": title, "en": title},
           "external_id": externalUserIds,
         },
       );
