@@ -13,6 +13,8 @@ class HomeInitialState extends HomeState {}
 class HomeSuccessState extends HomeState {
   final List<UserEntity> users;
   const HomeSuccessState({required this.users});
+  @override
+  List<Object?> get props => [users];
 }
 
 class HomeErrorState extends HomeState {

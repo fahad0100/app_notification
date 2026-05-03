@@ -10,15 +10,18 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> loadedUser() async {
-    final result = await _homeUseCase.loadUsers();
-    result.when(
-      (success) {
-        emit(HomeSuccessState(users: success));
-      },
-      (whenError) {
-        emit(HomeErrorState(message: whenError.message));
-      },
-    );
+    _homeUseCase.loadUsers().listen((value) async {
+      print("here cubit");
+      await value.when(
+        (success) {
+          print("here success");
+          emit(HomeSuccessState(users: success));
+        },
+        (whenError) {
+          emit(HomeErrorState(message: whenError.message));
+        },
+      );
+    });
   }
 
   Future<void> sendNotification({

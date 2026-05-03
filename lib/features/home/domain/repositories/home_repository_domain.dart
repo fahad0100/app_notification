@@ -10,5 +10,5 @@ abstract class HomeRepositoryDomain {
     required List<String> externalUserIds,
   });
 
-  Future<Result<List<UserEntity>, Failure>> loadUsers();
+  Stream<Result<List<UserEntity>, Failure>> loadUsers();
 }
