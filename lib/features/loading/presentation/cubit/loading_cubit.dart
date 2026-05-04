@@ -13,6 +13,7 @@ class LoadingCubit extends Cubit<LoadingState> {
     final result = await _loadingUseCase.startLoading();
     result.when(
       (success) {
+        print(success);
         emit(LoadingSuccessState(isLogin: success.isLogin));
       },
       (whenError) {

@@ -34,12 +34,19 @@ class HomeRepositoryData implements HomeRepositoryDomain {
     }
   }
 
-  Future<Result<List<UserEntity>, Failure>> loadUsers() async {
-    try {
-      final response = await remoteDataSource.loadUsers();
-      return Success(response.map((user) => user.toEntity()).toList());
-    } catch (error) {
-      return Error(FailureExceptions.getException(error));
-    }
+  @override
+  Stream<Result<List<UserEntity>, Failure>> loadUsers() {
+    return remoteDataSource
+        .loadUsers()
+        .map<Result<List<UserEntity>, Failure>>((data) {
+          print("😳😳");
+          final user = data.map((userModel) => userModel.toEntity()).toList();
+
+          return Success(user);
+        })
+        .handleError((onError) {
+          print("😭 ${onError}");
+          return Error(FailureExceptions.getException(onError));
+        });
   }
 }

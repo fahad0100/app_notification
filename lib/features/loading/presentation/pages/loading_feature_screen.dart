@@ -20,6 +20,7 @@ class LoadingFeatureScreen extends StatelessWidget {
           switch (state) {
             case LoadingSuccessState _:
               if (state.isLogin) {
+                print("here i am");
                 context.go(Routes.home);
               } else {
                 context.go(Routes.login);

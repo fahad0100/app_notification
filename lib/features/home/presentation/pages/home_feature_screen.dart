@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_7/core/widgets/field_custom.dart';
 import 'package:flutter_application_7/core/widgets/loading_widget.dart';
+import 'package:flutter_application_7/features/home/domain/entities/user_entity.dart';
 import 'package:flutter_application_7/features/home/presentation/cubit/home_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_application_7/features/home/presentation/cubit/home_cubit.dart';
@@ -56,47 +57,69 @@ class HomeFeatureScreen extends HookWidget {
                         isBoxField: true,
                         activeOnTapShowPassword: true,
                       ),
-                      ListView.builder(
-                        itemCount: state.users.length,
-                        itemBuilder: (context, index) {
-                          return ListTile(
-                            leading: Icon(Icons.person),
-                            title: Text(state.users[index].name),
-                            subtitle: Text(
-                              state.users[index].createdAt.toString(),
-                            ),
-                            selected: selected.value?.isNotEmpty == true
-                                ? selected.value!.contains(
-                                    state.users[index].notificationId,
-                                  )
-                                : false,
-                            selectedColor: Colors.green,
-                            onTap: () {
-                              if (selected.value == null) {
-                                selected.value = [
-                                  state.users[index].notificationId,
-                                ];
-                                return;
-                              }
-                              if (selected.value!.contains(
-                                state.users[index].notificationId,
-                              )) {
-                                selected.value!.remove(
-                                  state.users[index].notificationId,
+
+                      StreamBuilder(
+                        stream: cubit.testStream(),
+                        builder: (context, dataLoaded) {
+                          if (dataLoaded.hasData) {
+                            final List<UserEntity> users = [];
+                            if (dataLoaded.data!.isSuccess()) {
+                              dataLoaded.data!.onSuccess((user) {
+                                users.addAll(user);
+                              });
+                            }
+
+                            return ListView.builder(
+                              itemCount: users.length,
+                              itemBuilder: (context, index) {
+                                return ListTile(
+                                  leading: Icon(Icons.person),
+                                  title: Text(users[index].name),
+                                  subtitle: Text(
+                                    users[index].createdAt.toString(),
+                                  ),
+                                  selected: selected.value?.isNotEmpty == true
+                                      ? selected.value!.contains(
+                                          users[index].notificationId,
+                                        )
+                                      : false,
+                                  selectedColor: Colors.green,
+                                  onTap: () {
+                                    if (selected.value == null) {
+                                      selected.value = [
+                                        users[index].notificationId,
+                                      ];
+                                      return;
+                                    }
+                                    if (selected.value!.contains(
+                                      users[index].notificationId,
+                                    )) {
+                                      selected.value!.remove(
+                                        users[index].notificationId,
+                                      );
+                                      selected.value = {
+                                        ...?selected.value,
+                                      }.toList();
+                                    } else {
+                                      selected.value = {
+                                        ...?selected.value,
+                                        users[index].notificationId,
+                                      }.cast<String>().toList();
+                                    }
+                                  },
                                 );
-                                selected.value = {...?selected.value}.toList();
-                              } else {
-                                selected.value = {
-                                  ...?selected.value,
-                                  state.users[index].notificationId,
-                                }.toList();
-                              }
-                            },
-                          );
+                              },
+                              shrinkWrap: true,
+                              physics: NeverScrollableScrollPhysics(),
+                              primary: false,
+                            );
+                          }
+                          if (dataLoaded.hasError) {
+                            return Text("there is error");
+                          }
+
+                          return CircularProgressIndicator();
                         },
-                        shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
-                        primary: false,
                       ),
                     ],
                   );

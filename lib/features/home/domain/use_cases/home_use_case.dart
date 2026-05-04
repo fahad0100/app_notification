@@ -23,7 +23,7 @@ class HomeUseCase {
     );
   }
 
-  Future<Result<List<UserEntity>, Failure>> loadUsers() async {
-    return await _repositoryData.loadUsers();
+  Stream<Result<List<UserEntity>, Failure>> loadUsers() {
+    return _repositoryData.loadUsers();
   }
 }

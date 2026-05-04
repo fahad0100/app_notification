@@ -16,7 +16,7 @@ abstract class BaseHomeRemoteDataSource {
     required List<String> externalUserIds,
   });
 
-  Future<List<UserModel>> loadUsers();
+  Stream<List<UserModel>> loadUsers();
 }
 
 @LazySingleton(as: BaseHomeRemoteDataSource)
@@ -51,9 +51,16 @@ class HomeRemoteDataSource implements BaseHomeRemoteDataSource {
   }
 
   @override
-  Future<List<UserModel>> loadUsers() async {
-    final response = await _supabase.from("users").select();
-    final users = response.map((user) => UserModel.fromJson(user)).toList();
-    return users;
+  Stream<List<UserModel>> loadUsers() {
+    return _supabase
+        .from("users")
+        .stream(primaryKey: ['id'])
+        .order('created_at')
+        .map(
+          (data) => data.map((user) {
+            print("😳");
+            return UserModel.fromJson(user);
+          }).toList(),
+        );
   }
 }
